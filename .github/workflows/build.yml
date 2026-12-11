@@ -30,11 +30,27 @@ jobs:
           mkdir -p "$THEOS/sdks"
           mv iPhoneOS16.5.sdk "$THEOS/sdks/"
 
-      - name: Fix script permissions
-        run: chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+      - name: Prepare
+        run: |
+          chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+          sed -i '' "s/^Version:.*/Version: 1.0.${{ github.run_number }}/" control
+          cat control
 
       - name: Build package
         run: make package FINALPACKAGE=1 THEOS_PLATFORM_DEB_COMPRESSION_TYPE=xz
+
+      - name: Repack deb as xz
+        run: |
+          cd packages
+          for f in *.deb; do
+            rm -rf x && mkdir x
+            dpkg-deb -R "$f" x
+            rm "$f"
+            dpkg-deb --uniform-compression -Zxz --root-owner-group -b x "$f"
+            rm -rf x
+            echo "== $f =="
+            ar t "$f"
+          done
 
       - name: Upload .deb
         uses: actions/upload-artifact@v4
