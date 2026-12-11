@@ -1,7 +1,7 @@
 # ntekeeper
 
 Делает лимит памяти Neverness to Everness нефатальным и поднимает её jetsam-приоритет.
-Rootless (Dopamine), iOS 15–16.
+Rootless (Dopamine), iOS 15–16. Сборка: GitHub Actions → артефакт ntekeeper-deb.
 
 ## Сборка через GitHub
 1. Создай репозиторий и залей туда содержимое этой папки (вместе со скрытой папкой `.github`).
