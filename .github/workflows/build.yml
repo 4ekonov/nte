@@ -11,11 +11,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fix script permissions
-        run: chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
-
-      - name: Build package
-        run: gmake package FINALPACKAGE=1
+      - name: Install tools
+        run: |
+          brew install ldid make dpkg xz
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
 
       - name: Install Theos
         run: |
@@ -31,8 +30,11 @@ jobs:
           mkdir -p "$THEOS/sdks"
           mv iPhoneOS16.5.sdk "$THEOS/sdks/"
 
+      - name: Fix script permissions
+        run: chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+
       - name: Build package
-        run: gmake package FINALPACKAGE=1
+        run: make package FINALPACKAGE=1
 
       - name: Upload .deb
         uses: actions/upload-artifact@v4
