@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>entry</key>
+	<dict>
+		<key>cell</key>
+		<string>PSLinkCell</string>
+		<key>label</key>
+		<string>NTE Keeper</string>
+	</dict>
+	<key>title</key>
+	<string>NTE Keeper</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Защита игры от jetsam</string>
+			<key>footerText</key>
+			<string>Изменения применяются автоматически за пару секунд. Журнал: /var/mobile/ntekeeper.log</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Включено</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.local.ntekeeper</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>label</key>
+			<string>Папка игры</string>
+			<key>key</key>
+			<string>target</string>
+			<key>default</key>
+			<string>NTE.app/</string>
+			<key>defaults</key>
+			<string>com.local.ntekeeper</string>
+			<key>autoCaps</key>
+			<string>None</string>
+			<key>autoCorrection</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>label</key>
+			<string>Приоритет</string>
+			<key>key</key>
+			<string>priority</string>
+			<key>default</key>
+			<integer>14</integer>
+			<key>defaults</key>
+			<string>com.local.ntekeeper</string>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>validValues</key>
+			<array>
+				<integer>10</integer>
+				<integer>12</integer>
+				<integer>14</integer>
+				<integer>16</integer>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>10 (обычный)</string>
+				<string>12</string>
+				<string>14 (по умолчанию)</string>
+				<string>16 (рискованно)</string>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>label</key>
+			<string>Лимит памяти</string>
+			<key>key</key>
+			<string>limit</string>
+			<key>default</key>
+			<integer>3500</integer>
+			<key>defaults</key>
+			<string>com.local.ntekeeper</string>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>validValues</key>
+			<array>
+				<integer>2500</integer>
+				<integer>3000</integer>
+				<integer>3500</integer>
+				<integer>4000</integer>
+				<integer>4500</integer>
+			</array>
+			<key>validTitles</key>
+			<array>
+				<string>2500 МБ</string>
+				<string>3000 МБ</string>
+				<string>3500 МБ (по умолчанию)</string>
+				<string>4000 МБ</string>
+				<string>4500 МБ</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

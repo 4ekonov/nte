@@ -7,6 +7,7 @@ include $(THEOS)/makefiles/common.mk
 TOOL_NAME = ntekeeper
 ntekeeper_FILES = main.c
 ntekeeper_CFLAGS = -O2
+ntekeeper_FRAMEWORKS = CoreFoundation
 ntekeeper_CODESIGN_FLAGS = -Sentitlements.plist
 ntekeeper_INSTALL_PATH = /usr/libexec
 
