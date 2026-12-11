@@ -11,8 +11,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install tools
-        run: brew install ldid make dpkg xz
+      - name: Fix script permissions
+        run: chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+
+      - name: Build package
+        run: gmake package FINALPACKAGE=1
 
       - name: Install Theos
         run: |
