@@ -1,0 +1,9 @@
+Package: com.local.ntekeeper
+Name: NTE Keeper
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Не даёт jetsam убивать Neverness to Everness из-за лимита памяти
+Maintainer: you
+Author: you
+Section: Tweaks
+Depends: firmware (>= 15.0)

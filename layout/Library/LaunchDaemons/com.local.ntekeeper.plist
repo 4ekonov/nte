@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.local.ntekeeper</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/var/jb/usr/libexec/ntekeeper</string>
+		<!-- Имя папки .app игры (смотри в Filza), со слэшем в конце -->
+		<string>NTE.app/</string>
+		<!-- Приоритет: 10 обычный, 14 по умолчанию, выше 16 рискованно -->
+		<string>14</string>
+		<!-- Лимит памяти, МБ -->
+		<string>3500</string>
+	</array>
+	<key>UserName</key>
+	<string>root</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/var/mobile/ntekeeper.log</string>
+</dict>
+</plist>

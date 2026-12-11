@@ -1,0 +1,4 @@
+#!/bin/sh
+launchctl unload /var/jb/Library/LaunchDaemons/com.local.ntekeeper.plist 2>/dev/null
+launchctl load /var/jb/Library/LaunchDaemons/com.local.ntekeeper.plist
+exit 0
