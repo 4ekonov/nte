@@ -1,21 +1,23 @@
-# ntekeeper
+# NTE Keeper 1.1
 
-Делает лимит памяти Neverness to Everness нефатальным и поднимает её jetsam-приоритет.
-Rootless (Dopamine), iOS 15–16. Сборка: GitHub Actions → артефакт ntekeeper-deb.
+Для Dopamine (rootless, iOS 15+). Состоит из трёх частей:
 
-## Сборка через GitHub
-1. Создай репозиторий и залей туда содержимое этой папки (вместе со скрытой папкой `.github`).
-2. Вкладка **Actions** → workflow **Build ntekeeper** запустится сам (или нажми **Run workflow**).
-3. Когда сборка позеленеет, открой её и скачай артефакт `ntekeeper-deb` (внутри zip лежит .deb).
+1. **Демон** `/var/jb/usr/libexec/ntekeeper` (root, launchd) — следит за процессом игры (`NTE.app/`),
+   поднимает jetsam-приоритет и делает лимит памяти нефатальным. Пишет диагностику.
+2. **Твик** `ntekeepertweak.dylib` — подгружается во все UIKit-приложения, но *работает только в папке NTE.app*:
+   снижает масштаб рендера (contentScaleFactor Metal-вью) и ограничивает FPS.
+3. **Панель** в «Настройки → NTE Keeper»: версия, все настройки и просмотр/экспорт диагностики.
 
 ## Установка
-Открой .deb в Sileo или Filza → установить. Служба стартует сама.
-Лог: `/var/mobile/ntekeeper.log`.
+1. Собери .deb через GitHub Actions (папка `.github` должна быть в репозитории) и скачай артефакт.
+2. Поставь через Filza (или `dpkg -i файл.deb` от root). Нужен `preferenceloader`.
+3. Сделай респринг (`sbreload`) и открой «Настройки → NTE Keeper».
+4. Закрой игру полностью и запусти заново — настройки рендера применяются при запуске.
 
-## Настройка
-`/var/jb/Library/LaunchDaemons/com.local.ntekeeper.plist`:
-- имя папки игры (`NTE.app/` — проверь точное в Filza),
-- приоритет (14; если респринги — поставь 12),
-- лимит в МБ (3500).
-После изменения — перезагрузка или
-`launchctl unload ... && launchctl load ...` в терминале от root.
+## Если игра всё равно вылетает
+«Настройки → NTE Keeper → Открыть диагностику → Поделиться» и пришли файлы (журнал + отчёты iOS).
+Файлы лежат тут: `/var/mobile/Library/NTEKeeper/` (`diagnostics.log`, папка `reports/`).
+
+## Если Sileo пишет «Unsupported file … given on commandline»
+.deb уже удалён из кэша Sileo. Не нажимай «Загрузить» на странице уже установленного локального пакета —
+ставь заново через Filza или `dpkg -i`.

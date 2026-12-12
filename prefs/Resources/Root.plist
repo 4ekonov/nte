@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>NTE Keeper</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>getVersion:</string>
+			<key>label</key>
+			<string>Версия</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Демон не вмешивается в игру: поднимает приоритет и делает лимит памяти нефатальным. Применяется автоматически за пару секунд.</string>
+			<key>label</key>
+			<string>Защита от выгрузки по памяти</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Включено</string>
+		</dict>
+		<dict>
+			<key>autoCaps</key>
+			<string>None</string>
+			<key>autoCorrection</key>
+			<false/>
+			<key>cell</key>
+			<string>PSEditTextCell</string>
+			<key>default</key>
+			<string>NTE.app/</string>
+			<key>key</key>
+			<string>target</string>
+			<key>label</key>
+			<string>Папка игры</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>default</key>
+			<integer>14</integer>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>key</key>
+			<string>priority</string>
+			<key>label</key>
+			<string>Приоритет jetsam</string>
+			<key>validTitles</key>
+			<array>
+				<string>10 (обычный)</string>
+				<string>12</string>
+				<string>14 (по умолчанию)</string>
+				<string>16 (рискованно)</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<integer>10</integer>
+				<integer>12</integer>
+				<integer>14</integer>
+				<integer>16</integer>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>default</key>
+			<integer>3500</integer>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>key</key>
+			<string>limit</string>
+			<key>label</key>
+			<string>Лимит памяти</string>
+			<key>validTitles</key>
+			<array>
+				<string>2500 МБ</string>
+				<string>3000 МБ</string>
+				<string>3500 МБ (по умолчанию)</string>
+				<string>4000 МБ</string>
+				<string>4500 МБ</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<integer>2500</integer>
+				<integer>3000</integer>
+				<integer>3500</integer>
+				<integer>4000</integer>
+				<integer>4500</integer>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Применяется при СЛЕДУЮЩЕМ запуске игры (закрой её полностью из мультизадачности). Если картинка или игра ведут себя хуже — верни 100% и «Без лимита». Переключатель «Включено» выше отключает и это.</string>
+			<key>label</key>
+			<string>Снижение нагрузки внутри игры</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>default</key>
+			<integer>100</integer>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>key</key>
+			<string>resScale</string>
+			<key>label</key>
+			<string>Разрешение рендера</string>
+			<key>validTitles</key>
+			<array>
+				<string>100% (родное)</string>
+				<string>85%</string>
+				<string>70%</string>
+				<string>55%</string>
+				<string>40%</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<integer>100</integer>
+				<integer>85</integer>
+				<integer>70</integer>
+				<integer>55</integer>
+				<integer>40</integer>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkListCell</string>
+			<key>default</key>
+			<integer>0</integer>
+			<key>detail</key>
+			<string>PSListItemsController</string>
+			<key>key</key>
+			<string>fpsCap</string>
+			<key>label</key>
+			<string>Лимит FPS</string>
+			<key>validTitles</key>
+			<array>
+				<string>Без лимита</string>
+				<string>30</string>
+				<string>45</string>
+				<string>60</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<integer>0</integer>
+				<integer>30</integer>
+				<integer>45</integer>
+				<integer>60</integer>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Журнал работы демона и твика, отчёты iOS о падениях. Если игра всё равно вылетает — открой, нажми «Поделиться» и отправь файлы.</string>
+			<key>label</key>
+			<string>Диагностика</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>openDiagnostics</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Открыть диагностику</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>NTE Keeper</string>
+</dict>
+</plist>

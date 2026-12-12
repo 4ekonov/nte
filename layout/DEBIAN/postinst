@@ -1,4 +1,7 @@
 #!/bin/sh
+mkdir -p /var/mobile/Library/NTEKeeper/reports
+chown -R mobile:mobile /var/mobile/Library/NTEKeeper 2>/dev/null || true
+chmod 755 /var/mobile/Library/NTEKeeper 2>/dev/null || true
 launchctl unload /var/jb/Library/LaunchDaemons/com.local.ntekeeper.plist 2>/dev/null
 launchctl load /var/jb/Library/LaunchDaemons/com.local.ntekeeper.plist
 exit 0

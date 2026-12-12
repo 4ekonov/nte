@@ -9,12 +9,10 @@
 		<string>/var/jb/usr/libexec/ntekeeper</string>
 		<!-- Имя папки .app игры (смотри в Filza), со слэшем в конце -->
 		<string>NTE.app/</string>
-		<!-- Приоритет: 10 обычный, 16 по умолчанию; выше 17 рискованно -->
-		<string>16</string>
+		<!-- Приоритет: 10 обычный, 14 по умолчанию, выше 16 рискованно -->
+		<string>14</string>
 		<!-- Лимит памяти, МБ -->
 		<string>3500</string>
-		<!-- 1 = убивать остальные приложения, пока игра запущена; 0 = выключить -->
-		<string>1</string>
 	</array>
 	<key>UserName</key>
 	<string>root</string>
@@ -23,6 +21,6 @@
 	<key>KeepAlive</key>
 	<true/>
 	<key>StandardErrorPath</key>
-	<string>/var/mobile/ntekeeper.log</string>
+	<string>/var/mobile/Library/NTEKeeper/daemon.err</string>
 </dict>
 </plist>
