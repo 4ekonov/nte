@@ -7,8 +7,8 @@
 	<key>ProgramArguments</key>
 	<array>
 		<string>/var/jb/usr/libexec/ntekeeper</string>
-		<!-- Имя папки .app игры (смотри в Filza), со слэшем в конце -->
-		<string>NTE.app/</string>
+		<!-- auto = найти игру самой; либо имя папки .app, например NTE.app/ -->
+		<string>auto</string>
 		<!-- Приоритет: 10 обычный, 14 по умолчанию, выше 16 рискованно -->
 		<string>14</string>
 		<!-- Лимит памяти, МБ -->

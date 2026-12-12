@@ -4,6 +4,7 @@
 
 #ifndef NTK_VERSION
 #define NTK_VERSION "dev"
+
 #endif
 
 // Каталог диагностики (создаёт демон, читает панель в Настройках)
@@ -16,6 +17,7 @@
 //   биты 0      : 1 = демон опубликовал настройки
 //   биты 8..23  : масштаб рендера в промилле (300..1000)
 //   биты 24..31 : лимит FPS (0 = без лимита)
+//   биты 32..63 : FNV-1a хэш имени папки игры (например "NTE.app"); твик включается только при совпадении
 #define NTK_NOTIFY_CONFIG "com.local.ntekeeper.config"
 
 // Канал твик -> демон (диагностика): твик отмечается при загрузке и при каждом изменении
@@ -24,5 +26,11 @@
 //   биты 24..31 : сколько раз масштаб применён (до 255)
 //   биты 32..63 : unix-время
 #define NTK_NOTIFY_HELLO  "com.local.ntekeeper.hello"
+
+static inline unsigned int ntk_fnv1a(const char *s) {
+    unsigned int h = 2166136261u;
+    while (s && *s) { h ^= (unsigned char)*s++; h *= 16777619u; }
+    return h;
+}
 
 #endif

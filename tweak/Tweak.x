@@ -1,5 +1,5 @@
 // ntekeepertweak — подгружается в приложения на UIKit, но работает ТОЛЬКО если
-// приложение лежит в папке NTE.app. Делает две вещи (оба по настройкам из «Настроек»):
+// приложение — то, которое демон определил как игру (по хэшу имени .app). Делает две вещи (оба по настройкам из «Настроек»):
 //   1) снижает масштаб рендера (contentScaleFactor у Metal-вью) -> меньше памяти и нагрузка на GPU;
 //   2) ограничивает FPS у CADisplayLink.
 // Настройки приходят от демона через Darwin-notify state (песочница игры не мешает).
@@ -9,8 +9,6 @@
 #include <notify.h>
 #include <time.h>
 #include "../ntk_shared.h"
-
-#define NTK_TARGET_APP @"NTE.app"
 
 static int  gCfgTok   = 0;
 static int  gHelloTok = 0;
@@ -95,9 +93,15 @@ static CGFloat ntkScaled(CGFloat s) {
 
 %ctor {
     @autoreleasepool {
-        NSString *path = [[NSBundle mainBundle] bundlePath];
-        if (![path hasSuffix:NTK_TARGET_APP]) return;   // чужие приложения не трогаем
-        notify_register_check(NTK_NOTIFY_CONFIG, &gCfgTok);
+        // Имя игры (хэш папки .app) публикует демон — чужие приложения не трогаем.
+        int tok = 0;
+        notify_register_check(NTK_NOTIFY_CONFIG, &tok);
+        uint64_t st = 0;
+        if (!tok || notify_get_state(tok, &st) != NOTIFY_STATUS_OK || !(st & 1ULL)) return;
+        uint32_t expected = (uint32_t)(st >> 32);
+        NSString *app = [[[NSBundle mainBundle] bundlePath] lastPathComponent];
+        if (expected == 0 || ntk_fnv1a(app.UTF8String) != expected) return;
+        gCfgTok = tok;
         notify_register_check(NTK_NOTIFY_HELLO, &gHelloTok);
         CGFloat k; int fps;
         ntkReadConfig(&k, &fps);

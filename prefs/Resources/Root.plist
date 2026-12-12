@@ -44,11 +44,11 @@
 			<key>cell</key>
 			<string>PSEditTextCell</string>
 			<key>default</key>
-			<string>NTE.app/</string>
+			<string>auto</string>
 			<key>key</key>
 			<string>target</string>
 			<key>label</key>
-			<string>Папка игры</string>
+			<string>Игра (auto = найти сама)</string>
 		</dict>
 		<dict>
 			<key>cell</key>

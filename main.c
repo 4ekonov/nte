@@ -177,11 +177,12 @@ static void load_config(config_t *c, const config_t *defaults) {
 static int g_cfg_tok = 0, g_hello_tok = 0;
 static uint64_t g_last_hello = 0;
 
-static void publish_config(const config_t *c) {
+static void publish_config(const config_t *c, const char *appname) {
     if (!g_cfg_tok) return;
     uint64_t scale = c->enabled ? (uint64_t)(c->res_percent * 10) : 1000;
     uint64_t fps   = c->enabled ? (uint64_t)(c->fps_cap > 255 ? 255 : c->fps_cap) : 0;
-    uint64_t st = 1ULL | (scale << 8) | (fps << 24);
+    uint64_t hash = (appname && appname[0]) ? (uint64_t)ntk_fnv1a(appname) : 0;
+    uint64_t st = 1ULL | (scale << 8) | (fps << 24) | (hash << 32);
     notify_set_state(g_cfg_tok, st);
     notify_post(NTK_NOTIFY_CONFIG);
 }
@@ -406,6 +407,100 @@ static void scan_reports(time_t since, const char *exe_hint) {
 }
 
 // ---------------------------------------------------------------- main
+// ---------------------------------------------------------------- автопоиск игры среди установленных приложений
+#define APPS_DIR "/var/containers/Bundle/Application"
+
+typedef struct {
+    int  found;
+    char needle[512];     // "/UUID/NAME.app/" — подстрока пути процесса
+    char appname[128];    // "NAME.app"
+    char exe[128];
+    char bundle_id[128];
+} game_t;
+
+static int is_game_app(const char *id, const char *exe, const char *name, const char *disp) {
+    static const char *keys[] = { "neverness", "hottagames", "hotta" };
+    const char *f[4] = { id, exe, name, disp };
+    for (int i = 0; i < 4; i++) {
+        if (!f[i][0]) continue;
+        for (int k = 0; k < 3; k++) if (strcasestr(f[i], keys[k])) return 1;
+        if (strcasecmp(f[i], "nte") == 0) return 1;
+    }
+    return 0;
+}
+
+// mode 0 — тихий поиск; mode 1 — заодно перечислить установленные приложения (когда игра не нашлась)
+static int scan_apps(game_t *out, int mode) {
+    memset(out, 0, sizeof(*out));
+    DIR *d = opendir(APPS_DIR);
+    if (!d) { if (mode) logmsg("каталог приложений недоступен: %s (errno %d)", APPS_DIR, errno); return 0; }
+    int cand = 0;
+    struct dirent *de;
+    while ((de = readdir(d))) {
+        if (de->d_name[0] == '.') continue;
+        char sub[600];
+        snprintf(sub, sizeof(sub), "%s/%s", APPS_DIR, de->d_name);
+        DIR *d2 = opendir(sub);
+        if (!d2) continue;
+        struct dirent *e2;
+        while ((e2 = readdir(d2))) {
+            size_t L = strlen(e2->d_name);
+            if (L < 5 || strcmp(e2->d_name + L - 4, ".app") != 0) continue;
+            char pl[1100];
+            snprintf(pl, sizeof(pl), "%s/%s/Info.plist", sub, e2->d_name);
+            CFDictionaryRef info = read_plist_file(pl);
+            if (!info) continue;
+            char id[128] = "", ex[128] = "", nm[128] = "", dn[128] = "";
+            dict_string(info, CFSTR("CFBundleIdentifier"), id, sizeof(id));
+            dict_string(info, CFSTR("CFBundleExecutable"), ex, sizeof(ex));
+            dict_string(info, CFSTR("CFBundleName"), nm, sizeof(nm));
+            dict_string(info, CFSTR("CFBundleDisplayName"), dn, sizeof(dn));
+            CFRelease(info);
+            if (is_game_app(id, ex, nm, dn)) {
+                cand++;
+                if (!out->found) {
+                    out->found = 1;
+                    snprintf(out->needle, sizeof(out->needle), "/%s/%s/", de->d_name, e2->d_name);
+                    strlcpy(out->appname, e2->d_name, sizeof(out->appname));
+                    strlcpy(out->exe, ex, sizeof(out->exe));
+                    strlcpy(out->bundle_id, id, sizeof(out->bundle_id));
+                }
+            } else if (mode && strncmp(id, "com.apple.", 10) != 0) {
+                logmsg("  установлено: id=%s exe=%s папка=%s", id, ex, e2->d_name);
+            }
+        }
+        closedir(d2);
+    }
+    closedir(d);
+    return cand;
+}
+
+// Итоговые значения: что искать в пути процесса, имя .app (для твика) и имя исполняемого файла (для отчётов)
+static void effective_target(const config_t *c, const game_t *g,
+                             char *needle, size_t nc, char *app, size_t ac, char *hint, size_t hc) {
+    needle[0] = app[0] = hint[0] = 0;
+    bool automatic = c->target[0] == 0 || strcasecmp(c->target, "auto") == 0;
+    if (automatic) {
+        if (g->found) {
+            strlcpy(needle, g->needle, nc);
+            strlcpy(app, g->appname, ac);
+            strlcpy(hint, g->exe, hc);
+        }
+        return;
+    }
+    strlcpy(needle, c->target, nc);
+    const char *dot = strstr(c->target, ".app");
+    if (dot) {
+        const char *start = dot;
+        while (start > c->target && start[-1] != '/') start--;
+        size_t n = (size_t)(dot - start);
+        if (n + 5 < ac) { memcpy(app, start, n); strlcpy(app + n, ".app", ac - n); }
+        if (n < hc) { memcpy(hint, start, n); hint[n] = 0; }
+    } else {
+        strlcpy(hint, c->target, hc);
+    }
+}
+
 typedef struct {
     pid_t    pid;
     time_t   start;
@@ -426,7 +521,7 @@ int main(int argc, char **argv) {
     config_t defaults;
     memset(&defaults, 0, sizeof(defaults));
     defaults.enabled = 1;
-    strlcpy(defaults.target, argc > 1 ? argv[1] : "NTE.app/", sizeof(defaults.target));
+    strlcpy(defaults.target, argc > 1 ? argv[1] : "auto", sizeof(defaults.target));
     defaults.prio  = argc > 2 ? atoi(argv[2]) : 14;
     defaults.limit = argc > 3 ? atoi(argv[3]) : 3500;
     defaults.res_percent = 100;
@@ -446,17 +541,33 @@ int main(int argc, char **argv) {
 
     config_t cfg;
     load_config(&cfg, &defaults);
-    publish_config(&cfg);
-    logmsg("настройки: включено=%d, папка='%s', приоритет=%d, лимит=%d МБ, масштаб=%d%%, fps-лимит=%d",
-           cfg.enabled, cfg.target, cfg.prio, cfg.limit, cfg.res_percent, cfg.fps_cap);
 
-    // подсказка имени процесса для поиска отчётов: "NTE.app/" -> "NTE"
-    char hint[128];
-    strlcpy(hint, cfg.target, sizeof(hint));
-    char *dot = strstr(hint, ".app");
-    if (dot) *dot = 0;
+    game_t game;
+    memset(&game, 0, sizeof(game));
+    char needle[512], appname[128], hint[128];
+    char published_app[128] = "?";
+    time_t next_app_scan = 0;
+    int listed_once = 0;
 
-    logmsg("поиск отчётов iOS за последние 6 часов:");
+    // --- первая попытка найти игру среди установленных приложений
+    int cand = scan_apps(&game, 0);
+    if (game.found) {
+        logmsg("игра найдена среди установленных: bundle id=%s, папка=%s, исполняемый=%s (кандидатов: %d)",
+               game.bundle_id, game.appname, game.exe, cand);
+    } else if (cfg.target[0] == 0 || strcasecmp(cfg.target, "auto") == 0) {
+        logmsg("игра НЕ найдена среди установленных приложений. Список установленных (кроме Apple):");
+        scan_apps(&game, 1);
+        listed_once = 1;
+    }
+    next_app_scan = time(NULL) + 60;
+
+    effective_target(&cfg, &game, needle, sizeof(needle), appname, sizeof(appname), hint, sizeof(hint));
+    publish_config(&cfg, appname);
+    strlcpy(published_app, appname, sizeof(published_app));
+    logmsg("настройки: включено=%d, папка='%s' (ищу в путях процессов: '%s'), приоритет=%d, лимит=%d МБ, масштаб=%d%%, fps-лимит=%d",
+           cfg.enabled, cfg.target, needle, cfg.prio, cfg.limit, cfg.res_percent, cfg.fps_cap);
+
+    logmsg("поиск отчётов iOS за последние 6 часов (имя процесса: '%s'):", hint);
     scan_reports(time(NULL) - 6 * 3600, hint);
 
     session_t sess;
@@ -472,6 +583,25 @@ int main(int argc, char **argv) {
     for (;;) {
         time_t now = time(NULL);
 
+        // раз в минуту, пока игра не запущена, перепроверяем установленные приложения
+        // (игру могли установить/обновить — путь с UUID меняется)
+        if (now >= next_app_scan && sess.pid <= 0) {
+            next_app_scan = now + 60;
+            game_t g2;
+            scan_apps(&g2, 0);
+            if (strcmp(g2.needle, game.needle) != 0) {
+                game = g2;
+                if (game.found)
+                    logmsg("игра найдена/обновлена: bundle id=%s, папка=%s, исполняемый=%s",
+                           game.bundle_id, game.appname, game.exe);
+                else if (!listed_once) {
+                    logmsg("игра НЕ найдена среди установленных приложений. Список (кроме Apple):");
+                    scan_apps(&g2, 1);
+                    listed_once = 1;
+                }
+            }
+        }
+
         if (now - last_cfg_check >= 2) {
             last_cfg_check = now;
             struct stat st;
@@ -479,11 +609,20 @@ int main(int argc, char **argv) {
             if (m != last_mtime) {
                 last_mtime = m;
                 load_config(&cfg, &defaults);
-                publish_config(&cfg);
                 if (sess.pid > 0) sess.pid = -2;   // пересоздать запись о сессии с новыми значениями
+                effective_target(&cfg, &game, needle, sizeof(needle), appname, sizeof(appname), hint, sizeof(hint));
+                publish_config(&cfg, appname);
+                strlcpy(published_app, appname, sizeof(published_app));
                 logmsg("настройки обновлены: включено=%d, папка='%s', приоритет=%d, лимит=%d МБ, масштаб=%d%%, fps-лимит=%d",
                        cfg.enabled, cfg.target, cfg.prio, cfg.limit, cfg.res_percent, cfg.fps_cap);
             }
+        }
+
+        effective_target(&cfg, &game, needle, sizeof(needle), appname, sizeof(appname), hint, sizeof(hint));
+        if (strcmp(appname, published_app) != 0) {
+            publish_config(&cfg, appname);
+            strlcpy(published_app, appname, sizeof(published_app));
+            logmsg("для твика опубликована игра: '%s'", appname[0] ? appname : "(не найдена)");
         }
 
         check_hello();
@@ -492,11 +631,11 @@ int main(int argc, char **argv) {
         if (scan1 && now >= scan1) { scan1 = 0; logmsg("поиск отчётов (через 6 с после выхода игры):"); scan_reports(sess.start - 10, last_exe[0] ? last_exe : hint); }
         if (scan2 && now >= scan2) { scan2 = 0; logmsg("поиск отчётов (через 45 с после выхода игры):"); scan_reports(sess.start - 10, last_exe[0] ? last_exe : hint); }
 
-        if (!cfg.enabled) { usleep(1000000); continue; }
+        if (!cfg.enabled || !needle[0]) { usleep(1000000); continue; }
 
         char path[PROC_PIDPATHINFO_MAXSIZE];
         path[0] = 0;
-        pid_t pid = find_target(cfg.target, path, sizeof(path));
+        pid_t pid = find_target(needle, path, sizeof(path));
 
         if (pid > 0 && pid != sess.pid) {
             bool fresh = sess.pid != -2;
@@ -528,7 +667,7 @@ int main(int argc, char **argv) {
             sess.pid = -1;
             scan1 = now + 6;
             scan2 = now + 45;
-        } else if (pid <= 0 && sess.pid == -2) {
+        } else if (sess.pid == -2) {
             sess.pid = -1;
         }
 
