@@ -5,5 +5,4 @@ Architecture: iphoneos-arm64
 Description: Keeps Neverness to Everness from being killed by jetsam
 Maintainer: ntekeeper <ntekeeper@example.com>
 Author: ntekeeper <ntekeeper@example.com>
-Depends: preferenceloader
 Section: Tweaks
